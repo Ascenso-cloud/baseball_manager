@@ -1,15 +1,19 @@
 
 module Tipos where
 
--- Zonas en las que se puede realizar un lanzamiento
+-- ==========================================
+-- TIPOS BASICOS DEL JUEGO
+-- ==========================================
+
+-- Zonas de lanzamiento
 data Zona = Alta | Media | Baja | Fuera
     deriving (Show, Eq)
 
--- Tipos de lanzamiento disponibles
+-- Tipos de lanzamiento
 data Lanzamiento = Recta | Curva | Slider
     deriving (Show, Eq)
 
--- Posibles resultados de un lanzamiento
+-- Resultados posibles de un lanzamiento
 data Resultado
     = Strike
     | Bola
@@ -21,54 +25,106 @@ data Resultado
     | HomeRun
     deriving (Show, Eq)
 
--- Habilidades especiales de los jugadores estrella
-data Habilidad
-    = BateadorEstrella
-    | PitcherEstrella
-    | RoboBase
-    deriving (Show, Eq)
-
--- Parte del inning que se está jugando
+-- Mitad del inning
 data MitadInning = AltaInning | BajaInning
     deriving (Show, Eq)
 
--- Decisiones que puede tomar el bateador
+-- Decisiones del bateador
 data DecisionBateador
     = Swing Zona
     | NoSwing
     | UsarHabilidad
     deriving (Show, Eq)
 
--- Datos de un jugador
-data Jugador = Jugador
-    { nombre    :: String
-    , promedio  :: Double
-    , poder     :: Double
-    , habilidad :: Maybe Habilidad
-    } deriving (Show)
 
--- Datos de un equipo
+-- ==========================================
+-- HABILIDADES ESPECIALES
+-- ==========================================
+
+-- Habilidades de los bateadores
+data HabilidadBateador
+    = FuerzaSobrehumana
+    | PrediccionAbsoluta
+    | ContactoCelestial
+    deriving (Show, Eq)
+
+-- Habilidades de los pitchers
+data HabilidadPitcher
+    = MordidaDeAcero
+    | CuentaCero
+    deriving (Show, Eq)
+
+
+-- ==========================================
+-- JUGADORES
+-- ==========================================
+
+-- Bateadores
+data Bateador = Bateador
+    { nombreBateador    :: String
+    , contacto          :: Int
+    , poder             :: Int
+    , habilidadBateador :: Maybe HabilidadBateador
+    } deriving (Show, Eq)
+
+-- Pitchers
+data Pitcher = Pitcher
+    { nombrePitcher        :: String
+    , velocidadLanzamiento :: Int
+    , calidadLanzamiento   :: Int
+    , habilidadPitcher     :: Maybe HabilidadPitcher
+    } deriving (Show, Eq)
+
+
+-- ==========================================
+-- EQUIPOS
+-- ==========================================
+
 data Equipo = Equipo
     { nombreEquipo :: String
-    , lineup       :: [Jugador]
-    , pitcher      :: Jugador
-    } deriving (Show)
+    , lineup       :: [Bateador]
+    , pitcher      :: Pitcher
+    } deriving (Show, Eq)
 
--- Estado completo del partido
+
+-- ==========================================
+-- ESTADO DEL PARTIDO
+-- ==========================================
+
 data EstadoJuego = EstadoJuego
-    { inning              :: Int
-    , mitadInning         :: MitadInning
-    , bolas               :: Int
-    , strikes             :: Int
-    , outs                :: Int
-    , bases               :: (Bool, Bool, Bool)
-    , marcador            :: (Int, Int)
-    , equipoHumano        :: Equipo
-    , equipoCPU           :: Equipo
+    { inning :: Int
+    , mitadInning :: MitadInning
+
+    -- Conteo del bateador
+    , bolas :: Int
+    , strikes :: Int
+
+    -- Situacion defensiva
+    , outs :: Int
+    , bases :: (Bool, Bool, Bool)
+
+    -- Marcador (humano, CPU)
+    , marcador :: (Int, Int)
+
+    -- Equipos participantes
+    , equipoHumano :: Equipo
+    , equipoCPU :: Equipo
+
+    -- Posicion actual en cada lineup
     , indiceBateadorHumano :: Int
-    , indiceBateadorCPU    :: Int
-    , habilidadUsadaHumano :: Bool
-    , habilidadUsadaCPU    :: Bool
-    , historial           :: [Resultado]
-    , semilla             :: Int
-    } deriving (Show)
+    , indiceBateadorCPU :: Int
+
+    -- Control de habilidades de bateadores
+    , habilidadBateadorUsadaHumano :: Bool
+    , habilidadBateadorUsadaCPU :: Bool
+
+    -- Control de habilidades de pitchers
+    , habilidadPitcherUsadaHumano :: Bool
+    , habilidadPitcherUsadaCPU :: Bool
+
+    -- Historial de resultados
+    , historial :: [Resultado]
+
+    -- Semilla del generador pseudoaleatorio
+    , semilla :: Int
+    } deriving (Show, Eq)
