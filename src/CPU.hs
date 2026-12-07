@@ -779,44 +779,62 @@ probabilidadSwingCPU estado bateador lanzador lectura =
 -- DECISION FINAL DEL BATEADOR CPU
 -- ==========================================
 
+-- Ajuste por el tipo de lanzamiento conocido por el bateador.
+-- Los lanzamientos rompientes generan mas cautela en pistas extremas.
+ajusteAgresividadTipo :: EstadoJuego
+                      -> Bateador
+                      -> Lanzamiento
+                      -> LecturaLanzamiento
+                      -> Double
+ajusteAgresividadTipo estado bateador lanzamiento lectura
+    | dificultad estado == Facil = 0
+    | otherwise =
+        case lanzamiento of
+            Recta -> if lecturaExtrema lectura then 0 else 0.03
+            Curva -> if lecturaExtrema lectura then -0.06 * factorOjo else -0.02
+            Slider -> if lecturaExtrema lectura then -0.04 * factorOjo else -0.01
+    where
+        factorOjo = 1 - fromIntegral (ojo bateador) / 200
+
+-- La lectura exacta solo se entrega mediante Prediccion Absoluta.
 decidirBateoCPU :: EstadoJuego
                 -> Bateador
                 -> Pitcher
-                -> LecturaLanzamiento
+                -> InformacionLanzamiento
                 -> Int
                 -> (DecisionBateador, Int)
 
-decidirBateoCPU estado bateador lanzador lectura semillaInicial =
-    let (numero, semilla1) =
-            siguiente semillaInicial
+decidirBateoCPU estado bateador lanzador informacion semillaInicial =
+    case informacion of
+        LecturaExacta _ zona ->
+            (decisionExacta zona, semillaInicial)
 
-        probabilidad =
-            probabilidadSwingCPU
-                estado bateador lanzador lectura
+        LecturaNormal lanzamiento lectura ->
+            let (numero, semilla1) = siguiente semillaInicial
 
-        opciones =
-            map
-                (\swing ->
-                    (swing, pesoSwingCPU
-                        estado lectura swing))
-                swingsDisponibles
+                probabilidad = limitar 0.05 0.98
+                    (probabilidadSwingCPU estado bateador lanzador lectura
+                    + ajusteAgresividadTipo estado bateador lanzamiento lectura)
 
-    in
-        if numero >= probabilidad
+                opciones = map
+                    (\swing -> (swing, pesoSwingCPU estado lectura swing))
+                    swingsDisponibles
 
-            then (NoSwing, semilla1)
+            in if numero >= probabilidad
+                then (NoSwing, semilla1)
+                else
+                    let (resultado, semilla2) =
+                            elegirPorPeso opciones semilla1
+                    in case resultado of
+                        Just swing -> (Swing swing, semilla2)
+                        Nothing -> (Swing SwingMedio, semilla2)
 
-            else
-                let (resultado, semilla2) =
-                        elegirPorPeso opciones semilla1
-
-                in
-                    case resultado of
-                        Just swing ->
-                            (Swing swing, semilla2)
-
-                        Nothing ->
-                            (Swing SwingMedio, semilla2)
+    where
+        decisionExacta FueraArriba = NoSwing
+        decisionExacta Alta = Swing SwingAlto
+        decisionExacta Media = Swing SwingMedio
+        decisionExacta Baja = Swing SwingBajo
+        decisionExacta FueraAbajo = NoSwing
 
 
 -- ==========================================
@@ -957,14 +975,10 @@ probabilidadHabilidadPitcher estado lanzador
             | otherwise = 0.10
 
         probabilidadEstrategica CuentaCero
-            | bolas estado == 3
-                && strikes estado <= 1 = 0.90
-
-            | bolas estado == 3 = 0.50
-
-            | bolas estado == 2
-                && strikes estado == 0 = 0.35
-
+            | bolas estado == 3 && strikes estado == 2 = 0.95
+            | bolas estado == 3 = 0.90
+            | bolas estado == 2 && strikes estado == 2 = 0.45
+            | bolas estado == 2 = 0.30
             | otherwise = 0
 
 -- Decide si se activa la habilidad defensiva.

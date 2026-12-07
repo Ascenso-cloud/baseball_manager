@@ -3,6 +3,7 @@ module Lanzamiento where
 
 import Tipos
 import Aleatorio
+import Habilidades
 
 -- ==========================================
 -- FUNCIONES AUXILIARES
@@ -392,62 +393,55 @@ resolverSwing :: Bateador
               -> Lanzamiento
               -> Zona
               -> ZonaSwing
+              -> Maybe HabilidadBateador
+              -> Maybe HabilidadPitcher
               -> Int
               -> (Resultado, Int)
 
-resolverSwing bateador lanzador lanzamiento zona swing semillaInicial
+resolverSwing bateador lanzador lanzamiento zona swing ofensiva defensiva semillaInicial
+    | distancia >= 2 = (Strike, semillaInicial)
 
-    -- Un swing lejano siempre es fallido.
-    | distancia >= 2 =
-        (Strike, semillaInicial)
+    | choqueDeHabilidades ofensiva defensiva distancia =
+        resolverEspecial resultadoChoqueCelestial
+
+    | contactoCelestialAplicable ofensiva distancia =
+        resolverEspecial resultadoContactoCelestial
 
     | otherwise =
-        let (numero1, semilla1) =
-                siguiente semillaInicial
-
-            (numero2, semilla2) =
-                siguiente semilla1
-
-            (numero3, semilla3) =
-                siguiente semilla2
-
-            (numero4, semilla4) =
-                siguiente semilla3
-
-            probFallo =
-                probabilidadSwingFallido
-                    bateador lanzador lanzamiento distancia
-
-            probFoul =
-                probabilidadFoul bateador distancia
-
-            probHit =
-                probabilidadHit
-                    bateador lanzador lanzamiento distancia
-
-        in
-            if numero1 < probFallo
-                then (Strike, semilla1)
-
-            else if numero2 < probFoul
-                then (Foul, semilla2)
-
-            else if numero3 >= probHit
-                then (Out, semilla3)
-
-            else
-                ( determinarTipoHit
-                    bateador
-                    lanzador
-                    lanzamiento
-                    distancia
-                    numero4
-
-                , semilla4
-                )
+        if numero1 < probFallo
+            then (Strike, semilla1)
+        else if numero2 < probFoul
+            then (Foul, semilla2)
+        else if numero3 >= probHit
+            then (Out, semilla3)
+        else (tipoHit numero4, semilla4)
 
     where
         distancia = distanciaZonas zona swing
+
+        (numero1, semilla1) = siguiente semillaInicial
+        (numero2, semilla2) = siguiente semilla1
+        (numero3, semilla3) = siguiente semilla2
+        (numero4, semilla4) = siguiente semilla3
+
+        probFallo = aplicarMordidaDeAceroFallo defensiva
+            (probabilidadSwingFallido bateador lanzador lanzamiento distancia)
+
+        probFoul = probabilidadFoul bateador distancia
+
+        probHit = modificarProbabilidadHit ofensiva defensiva
+            (probabilidadHit bateador lanzador lanzamiento distancia)
+
+        tipoHit numero =
+            case tipoHitFuerzaSobrehumana ofensiva numero of
+                Just resultado -> resultado
+                Nothing -> determinarTipoHit
+                    bateador lanzador lanzamiento distancia numero
+
+        resolverEspecial determinarResultado =
+            case determinarResultado numero1 of
+                Just resultado -> (resultado, semilla1)
+                Nothing -> (tipoHit numero2, semilla2)
 
 
 -- ==========================================
@@ -459,29 +453,20 @@ resolverLanzamiento :: Bateador
                     -> Lanzamiento
                     -> Zona
                     -> DecisionBateador
+                    -> Maybe HabilidadBateador
+                    -> Maybe HabilidadPitcher
                     -> Int
                     -> Maybe (Resultado, Int)
 
-resolverLanzamiento bateador lanzador lanzamiento zona decision semillaInicial =
+resolverLanzamiento bateador lanzador lanzamiento zona decision ofensiva defensiva semillaInicial =
     case decision of
-
         NoSwing ->
             if fueraDeZona zona
                 then Just (Bola, semillaInicial)
                 else Just (Strike, semillaInicial)
 
         Swing zonaSwing ->
-            Just
-                (resolverSwing
-                    bateador
-                    lanzador
-                    lanzamiento
-                    zona
-                    zonaSwing
-                    semillaInicial)
+            Just (resolverSwing bateador lanzador lanzamiento zona
+                zonaSwing ofensiva defensiva semillaInicial)
 
-        -- Activar una habilidad no resuelve
-        -- el lanzamiento automaticamente.
-        -- Su gestion corresponde a Juego.hs.
-        UsarHabilidad ->
-            Nothing
+        UsarHabilidad -> Nothing
