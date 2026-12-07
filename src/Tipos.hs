@@ -64,6 +64,18 @@ data DecisionBateador
 
 
 -- ==========================================
+-- DIFICULTAD DE LA CPU
+-- ==========================================
+
+-- Niveles de dificultad disponibles
+data Dificultad
+    = Facil
+    | Normal
+    | Dificil
+    deriving (Show, Eq)
+
+
+-- ==========================================
 -- HABILIDADES ESPECIALES
 -- ==========================================
 
@@ -139,6 +151,9 @@ data EstadoJuego = EstadoJuego
     , equipoHumano :: Equipo
     , equipoCPU :: Equipo
 
+    -- Dificultad seleccionada para la CPU
+    , dificultad :: Dificultad
+
     -- Posicion actual en cada lineup
     , indiceBateadorHumano :: Int
     , indiceBateadorCPU :: Int
@@ -151,8 +166,17 @@ data EstadoJuego = EstadoJuego
     , habilidadPitcherUsadaHumano :: Bool
     , habilidadPitcherUsadaCPU :: Bool
 
-    -- Historial de resultados
+    -- Historial de resultados de los lanzamientos
     , historial :: [Resultado]
+
+    -- Historial de decisiones ofensivas del humano
+    , historialSwingsHumano :: [DecisionBateador]
+
+    -- Historial de zonas de lanzamiento del humano
+    , historialZonasHumano :: [Zona]
+
+    -- Historial de tipos de lanzamiento del humano
+    , historialLanzamientosHumano :: [Lanzamiento]
 
     -- Semilla del generador pseudoaleatorio
     , semilla :: Int
