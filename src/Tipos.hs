@@ -62,12 +62,17 @@ data DecisionBateador
     | UsarHabilidad
     deriving (Show, Eq)
 
+-- Identifica a los participantes del partido
+data Participante
+    = Humano
+    | Computadora
+    deriving (Show, Eq)
+
 
 -- ==========================================
 -- DIFICULTAD DE LA CPU
 -- ==========================================
 
--- Niveles de dificultad disponibles
 data Dificultad
     = Facil
     | Normal
@@ -90,6 +95,13 @@ data HabilidadBateador
 data HabilidadPitcher
     = MordidaDeAcero
     | CuentaCero
+    deriving (Show, Eq)
+
+-- Informacion disponible para el bateador
+-- antes de tomar su decision.
+data InformacionLanzamiento
+    = LecturaNormal Lanzamiento LecturaLanzamiento
+    | LecturaExacta Lanzamiento Zona
     deriving (Show, Eq)
 
 
@@ -158,13 +170,21 @@ data EstadoJuego = EstadoJuego
     , indiceBateadorHumano :: Int
     , indiceBateadorCPU :: Int
 
-    -- Control de habilidades de bateadores
+    -- Control de habilidades usadas por bateadores
     , habilidadBateadorUsadaHumano :: Bool
     , habilidadBateadorUsadaCPU :: Bool
 
-    -- Control de habilidades de pitchers
+    -- Control de habilidades usadas por pitchers
     , habilidadPitcherUsadaHumano :: Bool
     , habilidadPitcherUsadaCPU :: Bool
+
+    -- Habilidades ofensivas actualmente activas
+    , habilidadBateadorActivaHumano :: Maybe HabilidadBateador
+    , habilidadBateadorActivaCPU :: Maybe HabilidadBateador
+
+    -- Habilidades defensivas actualmente activas
+    , habilidadPitcherActivaHumano :: Maybe HabilidadPitcher
+    , habilidadPitcherActivaCPU :: Maybe HabilidadPitcher
 
     -- Historial de resultados de los lanzamientos
     , historial :: [Resultado]
