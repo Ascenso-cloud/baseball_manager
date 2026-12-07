@@ -5,13 +5,37 @@ module Tipos where
 -- TIPOS BASICOS DEL JUEGO
 -- ==========================================
 
--- Zonas de lanzamiento
-data Zona = Alta | Media | Baja | Fuera
-    deriving (Show, Eq)
+-- Zonas disponibles para el pitcher
+data Zona
+    = FueraArriba
+    | Alta
+    | Media
+    | Baja
+    | FueraAbajo
+    deriving (Show, Eq, Enum, Bounded)
+
+-- Zonas disponibles para el swing del bateador
+data ZonaSwing
+    = SwingAlto
+    | SwingMedio
+    | SwingBajo
+    deriving (Show, Eq, Enum, Bounded)
 
 -- Tipos de lanzamiento
-data Lanzamiento = Recta | Curva | Slider
+data Lanzamiento
+    = Recta
+    | Curva
+    | Slider
     deriving (Show, Eq)
+
+-- Pistas aproximadas sobre el lanzamiento
+data LecturaLanzamiento
+    = BastanteAlta
+    | LigeramenteAlta
+    | Centrada
+    | LigeramenteBaja
+    | BastanteBaja
+    deriving (Show, Eq, Enum, Bounded)
 
 -- Resultados posibles de un lanzamiento
 data Resultado
@@ -26,12 +50,14 @@ data Resultado
     deriving (Show, Eq)
 
 -- Mitad del inning
-data MitadInning = AltaInning | BajaInning
+data MitadInning
+    = AltaInning
+    | BajaInning
     deriving (Show, Eq)
 
 -- Decisiones del bateador
 data DecisionBateador
-    = Swing Zona
+    = Swing ZonaSwing
     | NoSwing
     | UsarHabilidad
     deriving (Show, Eq)
@@ -60,14 +86,17 @@ data HabilidadPitcher
 -- ==========================================
 
 -- Bateadores
+-- Todos los atributos tienen valores de 0 a 100.
 data Bateador = Bateador
     { nombreBateador    :: String
     , contacto          :: Int
     , poder             :: Int
+    , ojo               :: Int
     , habilidadBateador :: Maybe HabilidadBateador
     } deriving (Show, Eq)
 
 -- Pitchers
+-- Todos los atributos tienen valores de 0 a 100.
 data Pitcher = Pitcher
     { nombrePitcher        :: String
     , velocidadLanzamiento :: Int
