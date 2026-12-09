@@ -163,6 +163,9 @@ data EstadoJuego = EstadoJuego
     , equipoHumano :: Equipo
     , equipoCPU :: Equipo
 
+    -- Participante que juega como local
+    , equipoLocal :: Participante
+
     -- Dificultad seleccionada para la CPU
     , dificultad :: Dificultad
 
